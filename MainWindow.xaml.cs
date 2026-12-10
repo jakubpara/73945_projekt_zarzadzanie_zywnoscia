@@ -19,6 +19,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
         public MainWindow()
         {
             InitializeComponent();
+
         }
     }
 }
