@@ -198,7 +198,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
         ("Ziemniaki",        "Owoce i warzywa",  "Piwnica",    5,    "kg",   30),
         ("Cebula",           "Owoce i warzywa",  "Piwnica",    1,    "kg",   45),
         ("Marchew",          "Owoce i warzywa",  "Piwnica",    1,    "kg",   20)
-    };//to sie przyznaje że to nie ja pisałem
+    };//to taki przykładzik tylko
 
             using var komenda = p.CreateCommand();
             komenda.Transaction = t;
@@ -262,5 +262,6 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
             }
         }
     
+        //dorobić obsługe wyjątków z try i catch 
     }   
 }

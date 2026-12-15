@@ -21,6 +21,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
         public override bool Czy_Mozna_Przechowac(Jedzenie jedzenie)
         {
             //TO NA POTEM DO ZROBIENIA KTÓRE KATEGORIE MOZNA WSADZIC !!!!!!!!!!!!!!!!!!!!!!!!!!!
+            //że wkladaj smialo albo ja bym to przelozyl gdzes tam
             return true;
         }
     }

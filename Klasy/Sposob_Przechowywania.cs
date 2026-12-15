@@ -43,7 +43,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
             Console.WriteLine("Lista jedzenia w sposobie przechowywania:");
             foreach (var jedzenie in _lista_jedzenia)
             {
-                Console.WriteLine($"Nazwa: {jedzenie.Nazwa_Jedzenia}, Kategoria: {jedzenie.Kategoria_Jedzenia}");
+                Console.WriteLine($"Nazwa: {jedzenie.Nazwa_Jedzenia}, Kategoria: {jedzenie.Kategoria}");
             }
         }
 

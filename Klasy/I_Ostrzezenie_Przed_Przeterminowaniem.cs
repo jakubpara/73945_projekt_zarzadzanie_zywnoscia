@@ -5,14 +5,13 @@ using System.Text;
 namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
 {
     internal interface I_Ostrzezenie_Przed_Przeterminowaniem
-    //nie wiem szczerze czy tu dawać parametry czy nie, to do zrobienia w przyszłości!!!!!!!!!!!!!
+
     {
-        string Nazwa_Jedzenia { get; }
-
-        Kategorie_Jedzenia Kategoria_Jedzenia { get; }
-
-        int Powiadomienie_Dni_Przed_Przeterminowaniem (int dni);
-
+        DateTime Data_Przydatnosci { get; }
+        int Pobierz_Dni_Ostrzezenia();
+        bool Czy_Przeterminowane();
+        int Dni_Do_Przeterminowania();
+        bool Czy_Konczy_Sie();
         string Wiadomosc_Ostrzegawcza();
     }
 }
