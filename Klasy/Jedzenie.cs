@@ -76,7 +76,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
         {
             if (ile <= 0) throw new ArgumentOutOfRangeException(nameof(ile));
             if (ile > Ilosc) throw new InvalidOperationException("Nie ma tyle jedzenia.");
-            Ilosc -= ile; // problem dotyczący 2 lub wiecej wpisów gdzie jest ilosc podana rózna data i to sie nie sumuje
+            Ilosc -= ile; // problem dotyczący 2 lub wiecej rekordów gdzie jest ilosc podana rózna data i to sie nie sumuje
         }
 
 

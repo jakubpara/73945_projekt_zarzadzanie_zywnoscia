@@ -4,8 +4,7 @@ using System.Text;
 
 namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
 {
-    internal class Dania
+    internal class DaniaRepoztorium
     {
-
     }
 }
