@@ -9,11 +9,6 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
 
         public Zamrazarka() : base("Zamrazarka") { }
 
-        public Zamrazarka(IEnumerable<Jedzenie> lista_jedzenia) : base("Zamrazarka", lista_jedzenia) { }
-     
-    
-      
-
         public override string Wyswietl_informacje_o_przechowywaniu()
         {
             return "Zamrazarka ma temperature poniżej zera i jest miejscem przechowywania żywności na dłuższy czas. mrożonki przeważnie";

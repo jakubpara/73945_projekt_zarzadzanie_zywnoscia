@@ -83,7 +83,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
             return ilosc;
         }
 
-        public bool Czy_Mozna_Ugotowac(IEnumerable<Jedzenie> dostepne) {
+        public bool Czy_Mozna_Ugotowac(IEnumerable<Jedzenie> dostepne) { // tu wsm można liste wrzucić cała bo moze być tez jednolementowa
             bool czy_mozna = true;
             foreach (Skladnik_Dania skladnik_tego_dania in skladniki) {
                 if (skladnik_tego_dania.Ilosc > Ile_Mamy(skladnik_tego_dania, dostepne)) 

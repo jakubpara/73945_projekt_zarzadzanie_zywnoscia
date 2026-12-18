@@ -27,6 +27,10 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
             //jeszcze można gdzieś liste zakupów ogarnąć ze pobierasz z bazy danie i patrzysz na składniki porównujesz jak nie ma to brać ale sprawdzic czy jest warunek ze duze litery sie nie licza
             //zrobić w klasach kategoria katalog kategori i i jedzeniu  przy wszystkich metodach odwołanie do bazy danych żeby nie trzeba było w mainwindow.cs robić tego samego
             //chcesz coś ugotować i patrzysz ile masz czegoś ale sie okazuje za masz za mało ale realnie masz wiecej bo masz 2 wpisy tego samego ale z inną data i trzeba to jakoś połączyc
+            //pamietać że na początku w pliku głownym wywołać trzeba static metody z bazy danych zeby sie tabele potworzyły
+            //jak bedzie kategory repository i miejdce repository to stworzyć funkcje żeby pobierało id bo do jedzenia sie przyda
+        
+        
         }
     }
 }

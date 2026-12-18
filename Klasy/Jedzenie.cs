@@ -14,6 +14,8 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
         public DateTime Data_Przydatnosci { get; private set; }
         public DateTime Data_Dodania { get; }
         public Kategoria_Jedzenia Kategoria { get; private set; }
+
+        public Sposob_Przechowywania Miejsce { get; private set; }
         private const int Ogolne_Dni_Ostrzezenia = 7;   // gdy nie ma ani dni użytkownika, ani z kategorii
 
         public int? Wlasne_Dni_Ostrzezenia { get; private set; }//bo tu może nie podać
@@ -59,6 +61,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
 
         public Jedzenie(string nazwa_jedzenia, double ilosc, string jednostka,
                  DateTime data_przydatnosci, Kategoria_Jedzenia kategoria,
+                 Sposob_Przechowywania sposob_przechowywania,
                  int? wlasne_dni_ostrzezenia = null,
                  DateTime? data_dodania = null, int id = 0)
         {
@@ -67,6 +70,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
             Jednostka = jednostka;
             Data_Przydatnosci = data_przydatnosci;
             Kategoria = kategoria ?? throw new ArgumentNullException(nameof(kategoria));
+            Miejsce = sposob_przechowywania ?? throw new ArgumentNullException(nameof(sposob_przechowywania));
             Ustaw_Dni_Ostrzezenia(wlasne_dni_ostrzezenia);
             Data_Dodania = data_dodania ?? DateTime.Today;
             Id = id;

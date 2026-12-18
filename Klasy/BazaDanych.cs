@@ -198,7 +198,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
         ("Ziemniaki",        "Owoce i warzywa",  "Piwnica",    5,    "kg",   30),
         ("Cebula",           "Owoce i warzywa",  "Piwnica",    1,    "kg",   45),
         ("Marchew",          "Owoce i warzywa",  "Piwnica",    1,    "kg",   20)
-    };//to taki przykładzik tylko
+    };//tu jest hardcoded narazie bo to są przykładowe dane
 
             using var komenda = p.CreateCommand();
             komenda.Transaction = t;
@@ -216,7 +216,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
                     komenda.Parameters.AddWithValue("$m", miejsce);
                     komenda.Parameters.AddWithValue("$i", ilosc);
                     komenda.Parameters.AddWithValue("$j", jednostka);
-                    komenda.Parameters.AddWithValue("$d", DateTime.Today.AddDays(dni).ToString("yyyy-MM-dd")); // tu jest hardcoded narazie ale to i tak są przykładowe dane
+                    komenda.Parameters.AddWithValue("$d", DateTime.Today.AddDays(dni).ToString("yyyy-MM-dd")); // tu jest hardcoded narazie bo to są przykładowe dane
                 komenda.ExecuteNonQuery();
 
             }

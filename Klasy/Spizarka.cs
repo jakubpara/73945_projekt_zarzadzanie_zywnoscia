@@ -10,9 +10,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
         public Spizarka():base("Spizarka")
         { }
 
-        public Spizarka(IEnumerable<Jedzenie> lista_jedzenia) : base("Spizarka", lista_jedzenia)
-        { }
-
+       
         public override string Wyswietl_informacje_o_przechowywaniu()
         {
             return "Spiżarnia to miejsce gdzie panuje temperatura pokojowa i jest odpowiednia\n do przechowywania wielu produktów spożywczych szczególnie napoje";

@@ -8,9 +8,6 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
     {
         public Piwnica() : base("Piwnica") { }
 
-        public Piwnica(IEnumerable<Jedzenie> lista_jedzenia)
-            : base("Piwnica", lista_jedzenia) { }
-
         public override string Wyswietl_informacje_o_przechowywaniu()
         {
             return
