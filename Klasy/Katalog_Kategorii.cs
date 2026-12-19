@@ -7,44 +7,33 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
 {
     internal class Katalog_Kategorii
     {
+        private readonly Kategorie_Repozytorium repozytorium;
         private readonly ObservableCollection<Kategoria_Jedzenia> kategorie = new();
 
-        public ReadOnlyObservableCollection<Kategoria_Jedzenia> Kategorie { get; } // to ma referencje do odczytu 
+        public ReadOnlyObservableCollection<Kategoria_Jedzenia> Kategorie { get; }
 
-        public Katalog_Kategorii() 
+        public Katalog_Kategorii(Kategorie_Repozytorium repozytorium)
         {
+            this.repozytorium = repozytorium;
             Kategorie = new ReadOnlyObservableCollection<Kategoria_Jedzenia>(kategorie);
 
-            kategorie.Add(new Kategoria_Jedzenia("Mięso", 2));
-            kategorie.Add(new Kategoria_Jedzenia("Ryby", 5));
-            kategorie.Add(new Kategoria_Jedzenia("Jajka", 5));
-            kategorie.Add(new Kategoria_Jedzenia("Nabiał", 3));
-            kategorie.Add(new Kategoria_Jedzenia("Tłuszcze", 30));
-            kategorie.Add(new Kategoria_Jedzenia("Napoje", 60));
-            kategorie.Add(new Kategoria_Jedzenia("Owoce i warzywa", 7));
-            kategorie.Add(new Kategoria_Jedzenia("Produkty zbożowe", 20));
-            kategorie.Add(new Kategoria_Jedzenia("Cukry", 120));
-            kategorie.Add(new Kategoria_Jedzenia("Inne", 14));
+            foreach (var k in repozytorium.Pobierz_Wszystkie())
+                kategorie.Add(k);
         }
 
-        public Kategoria_Jedzenia? Znajdz(string nazwa)
-        {
-            foreach (var kategoria in kategorie)
-            {
-                if (kategoria.Nazwa == nazwa)
-                {
-                    return kategoria;
-                }
-            }
-            return null;
-        }
+        public Kategoria_Jedzenia? Znajdz(string nazwa) =>
+            kategorie.FirstOrDefault(k => string.Equals(k.Nazwa, nazwa.Trim(), StringComparison.OrdinalIgnoreCase));
 
-        public Kategoria_Jedzenia Dodaj_Wlasna(string nazwa, int dni_ostrzezenia)
+        public Kategoria_Jedzenia? Znajdz_Po_Id(int id) => kategorie.FirstOrDefault(k => k.Id == id);
+
+        public Kategoria_Jedzenia Dodaj_Wlasna(string nazwa)
         {
-            if (Znajdz(nazwa) != null)
+            if (string.IsNullOrWhiteSpace(nazwa))
+                throw new ArgumentException("Nazwa kategorii nie może być pusta.");
+            if (Znajdz(nazwa) is not null)
                 throw new InvalidOperationException("Taka kategoria już istnieje.");
 
-            var nowa = new Kategoria_Jedzenia(nazwa, dni_ostrzezenia, wlasna: true);
+            var nowa = repozytorium.Dodaj_Wlasna(nazwa);   // zapis w bazie, wraca obiekt z Id
             kategorie.Add(nowa);
             return nowa;
         }
@@ -52,8 +41,8 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
         public bool Usun_Wlasna(Kategoria_Jedzenia kategoria)
         {
             if (!kategoria.Wlasna) return false;
-             kategorie.Remove(kategoria);
-            return true;
+            repozytorium.Usun_Wlasna(kategoria.Id);
+            return kategorie.Remove(kategoria);// po tym miejsce w oamieci jedzenie dalej wskazuje na usunieta kategorie to pasuje zrobić wczytaj
         }
     }
 }

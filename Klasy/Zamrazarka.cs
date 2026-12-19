@@ -7,19 +7,13 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
     internal class Zamrazarka : Sposob_Przechowywania
     {
 
-        public Zamrazarka() : base("Zamrazarka") { }
+        public Zamrazarka() : base("Zamrażarka") { }
 
-        public override string Wyswietl_informacje_o_przechowywaniu()
-        {
-            return "Zamrazarka ma temperature poniżej zera i jest miejscem przechowywania żywności na dłuższy czas. mrożonki przeważnie";
-        }
+        public override bool Czy_Mozna_Przechowac(Jedzenie jedzenie) =>
+            Kategoria_Pasuje(jedzenie, "Mięso", "Ryby", "Owoce i warzywa", "Inne");
 
-        public override bool Czy_Mozna_Przechowac(Jedzenie jedzenie)
-        {
-            //TO NA POTEM DO ZROBIENIA KTÓRE KATEGORIE MOZNA WSADZIC !!!!!!!!!!!!!!!!!!!!!!!!!!!
-            return true;
-        }
-
+        public override string Pobierz_Informacje_O_Przechowywaniu() =>
+           "Zamrazarka ma temperature poniżej zera i jest miejscem przechowywania żywności na dłuższy czas. mrożonki przeważnie";
 
     }
 }

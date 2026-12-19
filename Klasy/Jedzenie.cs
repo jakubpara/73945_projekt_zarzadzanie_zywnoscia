@@ -15,7 +15,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
         public DateTime Data_Dodania { get; }
         public Kategoria_Jedzenia Kategoria { get; private set; }
 
-        public Sposob_Przechowywania Miejsce { get; private set; }
+
         private const int Ogolne_Dni_Ostrzezenia = 7;   // gdy nie ma ani dni użytkownika, ani z kategorii
 
         public int? Wlasne_Dni_Ostrzezenia { get; private set; }//bo tu może nie podać
@@ -61,7 +61,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
 
         public Jedzenie(string nazwa_jedzenia, double ilosc, string jednostka,
                  DateTime data_przydatnosci, Kategoria_Jedzenia kategoria,
-                 Sposob_Przechowywania sposob_przechowywania,
+                 
                  int? wlasne_dni_ostrzezenia = null,
                  DateTime? data_dodania = null, int id = 0)
         {
@@ -70,7 +70,6 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
             Jednostka = jednostka;
             Data_Przydatnosci = data_przydatnosci;
             Kategoria = kategoria ?? throw new ArgumentNullException(nameof(kategoria));
-            Miejsce = sposob_przechowywania ?? throw new ArgumentNullException(nameof(sposob_przechowywania));
             Ustaw_Dni_Ostrzezenia(wlasne_dni_ostrzezenia);
             Data_Dodania = data_dodania ?? DateTime.Today;
             Id = id;
@@ -83,28 +82,18 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
             Ilosc -= ile; // problem dotyczący 2 lub wiecej rekordów gdzie jest ilosc podana rózna data i to sie nie sumuje
         }
 
-
-        public bool Czy_Przeterminowane() => DateTime.Today > Data_Przydatnosci.Date;
-
-        public int Dni_Do_Przeterminowania() => (Data_Przydatnosci.Date - DateTime.Today).Days;
-
-        public bool Czy_Konczy_Sie()
+        internal void Ustaw_Id(int id)
         {
-           return  (!Czy_Przeterminowane() && (Dni_Do_Przeterminowania() <= Pobierz_Dni_Ostrzezenia()));
+            if (Id != 0) throw new InvalidOperationException("Id jest już ustawione.");
+            Id = id;
         }
 
-        public string Wiadomosc_Ostrzegawcza()
-        {
-            if (Czy_Przeterminowane())
-            {
-                return $"{Nazwa_Jedzenia} jest przeterminowane!";
-            }
-            else
-            {
-                return $"{Nazwa_Jedzenia} przeterminuje się za {Dni_Do_Przeterminowania()} dni.";
-            }
-        }
+        public void Ustaw_Ilosc(double nowa) => Ilosc = nowa;
 
+        public void Zmien_Kategorie(Kategoria_Jedzenia nowa) =>
+           Kategoria = nowa ?? throw new ArgumentNullException(nameof(nowa));
+
+        public void Zmien_Date_Przydatnosci(DateTime nowa) => Data_Przydatnosci = nowa;
 
         public void Ustaw_Dni_Ostrzezenia(int? dni)
         {
@@ -112,6 +101,8 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
                 throw new ArgumentOutOfRangeException(nameof(dni), "Liczba dni nie może być ujemna.");
             Wlasne_Dni_Ostrzezenia = dni;
         }
+
+        //to jest część z interfejsu
 
         //public int Pobierz_Dni_Ostrzezenia() {
         //    if(Wlasne_Dni_Ostrzezenia != null)
@@ -133,7 +124,26 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
             Kategoria.Domyslne_Dni_Ostrzezenia ??
             Ogolne_Dni_Ostrzezenia;
 
+        public bool Czy_Przeterminowane() => DateTime.Today > Data_Przydatnosci.Date;
 
+        public int Dni_Do_Przeterminowania() => (Data_Przydatnosci.Date - DateTime.Today).Days;
+
+        public bool Czy_Konczy_Sie()
+        {
+            return (!Czy_Przeterminowane() && (Dni_Do_Przeterminowania() <= Pobierz_Dni_Ostrzezenia()));
+        }
+
+        public string Wiadomosc_Ostrzegawcza()
+        {
+            if (Czy_Przeterminowane())
+            {
+                return $"{Nazwa_Jedzenia} jest przeterminowane!";
+            }
+            else
+            {
+                return $"{Nazwa_Jedzenia} przeterminuje się za {Dni_Do_Przeterminowania()} dni.";
+            }
+        }
 
         public override string ToString() =>
             $"{Nazwa_Jedzenia}: {Ilosc} {Jednostka}, ważne do {Data_Przydatnosci:dd.MM.yyyy}";

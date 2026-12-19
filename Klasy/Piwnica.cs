@@ -8,19 +8,13 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
     {
         public Piwnica() : base("Piwnica") { }
 
-        public override string Wyswietl_informacje_o_przechowywaniu()
-        {
-            return
+        public override bool Czy_Mozna_Przechowac(Jedzenie jedzenie) =>
+            Kategoria_Pasuje(jedzenie, "Owoce i warzywa", "Produkty zbożowe", "Napoje", "Cukry", "Inne");
+
+        public override string Pobierz_Informacje_O_Przechowywaniu() =>
             "Piwnica ma niższą temperaturę i wilgotność niż pomieszczenia mieszkalne. " +
             "Dobrze nadaje się na warzywa, owoce i przetwory.";
-        }
-
-        public override bool Czy_Mozna_Przechowac(Jedzenie jedzenie)
-        {
-            //TO NA POTEM DO ZROBIENIA KTÓRE KATEGORIE MOZNA WSADZIC !!!!!!!!!!!!!!!!!!!!!!!!!!!
-            return true; 
-        }
-
-
     }
+
 }
+

@@ -93,6 +93,8 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
         Ilosc         REAL NOT NULL,
         Jednostka     TEXT NOT NULL,
         Data_Waznosci TEXT NOT NULL,
+        Dni_Ostrzezenia INTEGER,
+        Data_Dodania    TEXT NOT NULL DEFAULT (date('now')),
         FOREIGN KEY (Kategoria_Id) REFERENCES Kategorie(Id),
         FOREIGN KEY (Miejsce_Id)   REFERENCES Miejsca(Id)
     );";
@@ -124,33 +126,25 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
 
         // Tu sie konczą polecenia tworzenia tabel i lecą przykładowe dane
 
-        public static void Wstaw_Domyslne_Kategorie(SqliteConnection polaczenie, SqliteTransaction tranzakcja)
+        public static void Wstaw_Domyslne_Kategorie(SqliteConnection polaczenie, SqliteTransaction transakcja)
         {
-            List<string> kategorie_jedzenia = new List<string>
-        {
-            "Mięso",
-            "Ryby",
-            "Jajka",
-            "Nabiał",
-            "Tłuszcze",
-            "Napoje",
-            "Owoce i Warzywa",
-            "Produkty zbożowe",
-            "Cukry",
-            "Inne"
-        };
-            using var komenda = polaczenie.CreateCommand();
-            komenda.Transaction = tranzakcja;
+            (string nazwa, int dni)[] kategorie =
+            {
+        ("Mięso", 2), ("Ryby", 5), ("Jajka", 5), ("Nabiał", 3), ("Tłuszcze", 30),
+        ("Napoje", 60), ("Owoce i warzywa", 7), ("Produkty zbożowe", 20), ("Cukry", 120), ("Inne", 14)
+    };
 
-            foreach (string kategoria in kategorie_jedzenia)
+            using var komenda = polaczenie.CreateCommand();
+            komenda.Transaction = transakcja;
+
+            foreach (var (nazwa, dni) in kategorie)
             {
                 komenda.Parameters.Clear();
-                komenda.CommandText = "INSERT OR IGNORE INTO Kategorie (Nazwa, Wlasna) VALUES (@nazwa, 0);";
-                komenda.Parameters.AddWithValue("@nazwa", kategoria); // omijanie sql injection jak szanujący się programista
-                // okazuje sie ze mozna wstawiac parametry z @ i $ ale nie można w trakcie zmienić bo sie rozleci i bedzie słabo
+                komenda.CommandText = "INSERT OR IGNORE INTO Kategorie (Nazwa, Dni_Ostrzezenia, Wlasna) VALUES ($n, $d, 0)";
+                komenda.Parameters.AddWithValue("$n", nazwa);
+                komenda.Parameters.AddWithValue("$d", dni);
                 komenda.ExecuteNonQuery();
             }
-            
         }
 
 
