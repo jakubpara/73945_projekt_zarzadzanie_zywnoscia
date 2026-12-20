@@ -11,6 +11,8 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
         public string Jednostka { get; }
         public bool Kupione { get; private set; }
 
+        //pojedyncze 
+
         public Pozycja_Zakupow(string nazwa, double ilosc, string jednostka)
         {
             if (string.IsNullOrWhiteSpace(nazwa))
@@ -26,6 +28,6 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
         public void Oznacz_Jako_Kupione() => Kupione = true;
 
         public override string ToString() =>
-            $"[{(Kupione ? "x" : " ")}] {Nazwa}: {Math.Round(Ilosc, 2)} {Jednostka}";
+            $"[{(Kupione ? "x" : " ")}] {Nazwa}: {Math.Round(Ilosc, 2)} {Jednostka}"; // pojawi sie x jak sie zaznaczy ze kupioine
     }
 }

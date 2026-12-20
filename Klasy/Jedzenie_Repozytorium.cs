@@ -101,7 +101,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
             komenda.ExecuteNonQuery();
         }
 
-        // DELETE
+        // usuwanie z bazy jedzenia
         public void Usun(int id)
         {
             using var polaczenie = BazaDanych.Otworz_Polaczenie();

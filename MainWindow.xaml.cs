@@ -26,7 +26,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
         private readonly Lista_Zakupow lista_zakupow = new();
         private readonly FrameworkElement[] widoki;
 
-        // formularz dania: składniki dodane na ekranie i danie, które edytujemy (null = nowe)
+        // formularz dania wyglada tak składniki dodane na ekranie i danie, które edytujemy z tym że null to nowe
         private readonly ObservableCollection<Skladnik_Dania> skladniki_formularza = new();
         private Danie? edytowane_danie;
 
@@ -71,32 +71,35 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
             cmbSkJednostka.ItemsSource = jednostki;
             cmbSkJednostka.SelectedIndex = 0;
 
-            lstMiejsca.SelectedIndex = 0;
+            lstMiejsca.SelectedIndex = 0; // 0 to domyślny widok na jedzenie w pierwszym miejscu
             Odswiez_Alerty();
         }
 
-        // ---------- pomocnicze ----------
-        private Sposob_Przechowywania? Wybrane_Miejsce => lstMiejsca.SelectedItem as Sposob_Przechowywania;
+        // dodatki
+        private Sposob_Przechowywania? Wybrane_Miejsce => lstMiejsca.SelectedItem as Sposob_Przechowywania; //przypisanie wybranego miejsca do zmiennej wybrane miejsce i jedna z 4 spizarka piwnica lodowka zamrazarka
 
-        private IEnumerable<Jedzenie> Cale_Jedzenie() => miejsca.SelectMany(m => m.Lista_Jedzenia);
+        private IEnumerable<Jedzenie> Cale_Jedzenie() => miejsca.SelectMany(m => m.Lista_Jedzenia); // pobieranie jedzenia z kilku miejsc 
 
         private void Pokaz_Widok(FrameworkElement widok)
         {
             foreach (var w in widoki)
-                w.Visibility = w == widok ? Visibility.Visible : Visibility.Collapsed;
-        }
+                w.Visibility = w == widok ? Visibility.Visible : Visibility.Collapsed; 
+        } // decyduje który widok w tym głownym oknie wybrać
 
         private void Odswiez_Naglowek()
-        {
-            if (Wybrane_Miejsce is { } miejsce)
-                tbNaglowekMiejsca.Text =
-                    $"{miejsce.Nazwa_Sposobu_Przechowywania} ({miejsce.Lista_Jedzenia.Count})";
+        {      
+            if (Wybrane_Miejsce != null)
+            {
+                var miejsce = Wybrane_Miejsce;   // zmienna lokalna
+                    tbNaglowekMiejsca.Text =
+                       $"{miejsce.Nazwa_Sposobu_Przechowywania} ({miejsce.Lista_Jedzenia.Count})";                             
+                }
         }
 
         private void Odswiez_Alerty() =>
             lstAlerty.ItemsSource = konczace_sie.Wykonaj(miejsca)
                                                 .Select(j => j.Wiadomosc_Ostrzegawcza())
-                                                .ToList();
+                                                .ToList(); // pokazuje liste konczących sie rzeczy a w zasadzie ja odswieza
 
         private void Odswiez_Dania()
         {
@@ -105,7 +108,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
 
             lstDania.ItemsSource = chkTylkoMoge.IsChecked == true
                 ? proponuj.Wykonaj(wszystkie, mamy)
-                : wszystkie;
+                : wszystkie; // uzycie wczesniej funkcji całe jedzenie do odswiezenia i wyswietlenie
         }
 
         // ---------- menu ----------
@@ -127,22 +130,22 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
 
         private void btnWidokKategorie_Click(object sender, RoutedEventArgs e) => Pokaz_Widok(widokKategorie);
 
-        // ---------- wybór miejsca ----------
+        // WYBIERANIE MIEJSCA
         private void lstMiejsca_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (Wybrane_Miejsce is not { } miejsce) return;
+            if (Wybrane_Miejsce is not { } miejsce) return;                                  // to jest równoważne ze jesli wybrane miejsce nie jest null to utworz zmienna lokalna miejsce
 
-            dgJedzenie.ItemsSource = miejsce.Lista_Jedzenia;   // ObservableCollection odświeża tabelę sama
+            dgJedzenie.ItemsSource = miejsce.Lista_Jedzenia;                                        // ObservableCollection odświeża tabelę sama
             tbDodajDo.Text = $"Dodajesz do: {miejsce.Nazwa_Sposobu_Przechowywania}";
-            tbInfoMiejsca.Text = miejsce.Pobierz_Informacje_O_Przechowywaniu();   // polimorfizm: każde miejsce zwraca inny tekst
-            Odswiez_Naglowek();
+            tbInfoMiejsca.Text = miejsce.Pobierz_Informacje_O_Przechowywaniu();                     // informacje w nagłowku 
+            Odswiez_Naglowek();                                                                     // odwolanie do wczesniejszej funkcji/metody
 
             // w formularzu dodawania zostajemy, w pozostałych przypadkach pokazujemy zawartość miejsca
             if (widokDodaj.Visibility != Visibility.Visible)
-                Pokaz_Widok(widokJedzenie);
+                Pokaz_Widok(widokJedzenie);                                                     //widok jedzenie jeden z elementów tablicy widoki
         }
 
-        // ---------- dodawanie jedzenia ----------
+        //DODAWANIE JEDZENIA
         private void btnNowaKategoria_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -161,14 +164,14 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
         {
             try
             {
-                if (cmbKategoria.SelectedItem is not Kategoria_Jedzenia kategoria ||
+                if (cmbKategoria.SelectedItem is not Kategoria_Jedzenia kategoria ||      //cmbKategoria.ItemsSource = katalog.Kategorie; selected item to wybrany element
                     Wybrane_Miejsce is not { } miejsce)
                 {
                     MessageBox.Show("Wybierz miejsce (po lewej) i kategorię.");
                     return;
                 }
 
-                if (!double.TryParse(txtIlosc.Text.Replace(',', '.'), NumberStyles.Float,
+                if (!double.TryParse(txtIlosc.Text.Replace(',', '.'), NumberStyles.Float, //jesli na tekst ilosc jest przcinek to zamiana na kropke i musi byc double
                                      CultureInfo.InvariantCulture, out double ilosc))
                 {
                     MessageBox.Show("Ilość musi być liczbą.");
@@ -185,20 +188,20 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
                 int? dni = null;
                 if (!string.IsNullOrWhiteSpace(txtDni.Text))
                 {
-                    if (!int.TryParse(txtDni.Text, out int d))
+                    if (!int.TryParse(txtDni.Text, out int d)) // typ zwracany int d i przypisany do dni 
                     {
                         MessageBox.Show("Liczba dni ostrzeżenia musi być liczbą całkowitą.");
                         return;
                     }
-                    dni = d;
+                    dni = d;                                    //dni dalej są wykorzystywane w klasie jedzenie
                 }
 
-                string jednostka = cmbJednostka.SelectedItem as string ?? "szt.";
+                string jednostka = cmbJednostka.SelectedItem as string ?? "szt."; //automatyczny wybór jesli jest null to sztuki 
 
                 // walidacja siedzi w klasie Jedzenie i rzuca wyjątek (pokazujemy go w catch)
-                var jedzenie = new Jedzenie(txtNazwa.Text, ilosc, jednostka, data, kategoria, dni);
+                var jedzenie = new Jedzenie(txtNazwa.Text, ilosc, jednostka, data, kategoria, dni); //tu czyta kategoria bo dalej jestesmy w bloku try
 
-                if (!dodaj.Wykonaj(jedzenie, miejsce))
+                if (!dodaj.Wykonaj(jedzenie, miejsce)) // dodaj jest z usecasew dodaj jedzenie
                 {
                     var odp = MessageBox.Show(
                         $"{miejsce.Nazwa_Sposobu_Przechowywania} raczej nie pasuje do tego produktu. Dodać mimo to?",
@@ -247,7 +250,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
             {
                 zuzyj.Wykonaj(jedzenie, ile, miejsce);
                 txtZuzycie.Clear();
-                dgJedzenie.Items.Refresh();   // Jedzenie nie zgłasza zmian, więc odświeżamy ręcznie
+                dgJedzenie.Items.Refresh();   // odswiezanie reczne bo jedzenie nie zglasza zmian 
                 Odswiez_Naglowek();
                 Odswiez_Alerty();
             }
@@ -265,7 +268,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
                 return;
             }
 
-            if (!double.TryParse(txtNowaIlosc.Text.Replace(',', '.'), NumberStyles.Float,
+            if (!double.TryParse(txtNowaIlosc.Text.Replace(',', '.'), NumberStyles.Float, //znow parsowanie
                                  CultureInfo.InvariantCulture, out double nowa))
             {
                 MessageBox.Show("Podaj nową ilość jako liczbę.");
@@ -274,10 +277,10 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
 
             try
             {
-                zmien_ilosc.Wykonaj(jedzenie, nowa, miejsce);
-                txtNowaIlosc.Clear();
-                dgJedzenie.Items.Refresh();
-                Odswiez_Naglowek();
+                zmien_ilosc.Wykonaj(jedzenie, nowa, miejsce);  //zmien ilosc jako use case i metida wykonaj 
+                txtNowaIlosc.Clear();                         // czyszczenie pola
+                dgJedzenie.Items.Refresh();                     //znow reczne odswiezanie
+                Odswiez_Naglowek();                             //sprawwdzenie czy coś zmienilo sie w naglowku albo alertach
                 Odswiez_Alerty();
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
@@ -288,26 +291,26 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
 
         private void btnUsunJedzenie_Click(object sender, RoutedEventArgs e)
         {
-            if (dgJedzenie.SelectedItem is not Jedzenie jedzenie || Wybrane_Miejsce is not { } miejsce)
-            {
+            if (dgJedzenie.SelectedItem is not Jedzenie jedzenie || Wybrane_Miejsce is not { } miejsce) // porównanie typu zaznaczonej rzeczy i przypisane jakies miejsce to usuwanie
+            {                                                                                           //nie powinno byc przypadku ze uzytkownik usunie rzecz ktorej nie ma w danym miejscu
                 MessageBox.Show("Zaznacz jedzenie w tabeli.");
                 return;
             }
 
             if (MessageBox.Show($"Usunąć: {jedzenie.Nazwa_Jedzenia}?", "Potwierdzenie",
-                                MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                                MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;                //skladnia potwierdzania decyzji
 
-            usun.Wykonaj(jedzenie, miejsce);
+            usun.Wykonaj(jedzenie, miejsce);                                                            //usun to czesc use case usun jedzenie
             Odswiez_Naglowek();
             Odswiez_Alerty();
         }
 
-        // ---------- dania ----------
-        private void chkTylkoMoge_Zmiana(object sender, RoutedEventArgs e) => Odswiez_Dania();
+        // Dania
+        private void chkTylkoMoge_Zmiana(object sender, RoutedEventArgs e) => Odswiez_Dania(); //tylko wyłapuje zmiane
 
         private void lstDania_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (lstDania.SelectedItem is not Danie danie)
+            if (lstDania.SelectedItem is not Danie danie) //stan domyslny gdy żadne danie nie jest wybrane
             {
                 tbDanieNaglowek.Text = "Wybierz danie";
                 tbDanieOpis.Text = string.Empty;
@@ -316,46 +319,48 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
                 return;
             }
 
-            tbDanieNaglowek.Text = danie.ToString();
+            tbDanieNaglowek.Text = danie.ToString(); 
             tbDanieOpis.Text = danie.Opis;
             lstSkladniki.ItemsSource = danie.Skladniki;
 
-            var brakuje = danie.Brakujace_Skladniki(Cale_Jedzenie().ToList());
+            ////private IEnumerable<Jedzenie> Cale_Jedzenie() => miejsca.SelectMany(m => m.Lista_Jedzenia);  miejsca to z repozytorium wczytane wszystkie miejsca
+
+            var brakuje = danie.Brakujace_Skladniki(Cale_Jedzenie().ToList());  // brakujace jedzenie przyjmuje liste jedzenia i zwraca brakujące
             lstBrakuje.ItemsSource = brakuje.Count == 0
-                ? new List<string> { "Niczego nie brakuje" }
-                : brakuje.Select(s => s.ToString()).ToList();
+                ? new List<string> { "Niczego nie brakuje" }                    // w polu z tym co trzeba gdy niczego nie brakuje
+                : brakuje.Select(s => s.ToString()).ToList();                   //wyswietlanie listy brakujacych skladników
         }
 
         private void btnGenerujZakupy_Click(object sender, RoutedEventArgs e)
         {
-            var wybrane = lstDania.SelectedItems.Cast<Danie>().ToList();
+            var wybrane = lstDania.SelectedItems.Cast<Danie>().ToList();                    //pobiera zaznaczone danie i je rzutuje na typ Danie
             if (wybrane.Count == 0)
             {
-                MessageBox.Show("Zaznacz co najmniej jedno danie (z Ctrl kilka).");
+                MessageBox.Show("Zaznacz co najmniej jedno danie (z Ctrl kilka).");         // kiedy nic nie zaznaczysz
                 return;
             }
 
-            lista_zakupow.Wygeneruj(wybrane, Cale_Jedzenie().ToList());
+            lista_zakupow.Wygeneruj(wybrane, Cale_Jedzenie().ToList());                     //lista zakupów. wygeneruj nic nie zwraca tylko zmienia wartosc w pamieci
             lstZakupy.Items.Refresh();
             Pokaz_Widok(widokZakupy);
         }
 
         private void btnUsunDanie_Click(object sender, RoutedEventArgs e)
         {
-            if (lstDania.SelectedItem is not Danie danie)
+            if (lstDania.SelectedItem is not Danie danie)      
             {
                 MessageBox.Show("Zaznacz danie do usunięcia.");
                 return;
             }
 
             if (MessageBox.Show($"Usunąć danie '{danie.Nazwa}'?", "Potwierdzenie",
-                                MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                                MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;    //potwierdzenie usuniecia
 
             dania_repo.Usun(danie.Id);   // składniki znikają same (ON DELETE CASCADE)
             Odswiez_Dania();
         }
 
-        // ---------- formularz dania (nowe / edycja) ----------
+        // Formularz dania
         private void btnNoweDanie_Click(object sender, RoutedEventArgs e) => Otworz_Formularz_Dania(null);
 
         private void btnEdytujDanie_Click(object sender, RoutedEventArgs e)
@@ -368,7 +373,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
             Otworz_Formularz_Dania(danie);
         }
 
-        private void Otworz_Formularz_Dania(Danie? danie)
+        private void Otworz_Formularz_Dania(Danie? danie) // tu z pytajnikiem bo jak sie tworzy nowe danie to trzeba
         {
             edytowane_danie = danie;
             skladniki_formularza.Clear();
@@ -393,7 +398,8 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
                 txtDanieNazwa.Text = danie.Nazwa;
                 txtDanieCzas.Text = danie.Czas_Minuty.ToString();
                 txtDanieOpis.Text = danie.Opis;
-                foreach (var s in danie.Skladniki)
+                //dodawanie wszystkich skladników
+                foreach (var s in danie.Skladniki)        
                     skladniki_formularza.Add(new Skladnik_Dania(s.Nazwa_Skladnika, s.Ilosc, s.Jednostka));
             }
 
@@ -414,7 +420,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
                 string jednostka = cmbSkJednostka.SelectedItem as string ?? "szt.";
                 skladniki_formularza.Add(new Skladnik_Dania(cmbSkNazwa.Text, ilosc, jednostka));   // walidacja w klasie
 
-                cmbSkNazwa.SelectedIndex = -1;
+                cmbSkNazwa.SelectedIndex = -1; //usuniecie zaznaczenia
                 cmbSkNazwa.Text = string.Empty;
                 txtSkIlosc.Clear();
             }
@@ -459,12 +465,12 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
             }
         }
 
-        private void btnAnulujDanie_Click(object sender, RoutedEventArgs e) => Pokaz_Widok(widokDania);
+        private void btnAnulujDanie_Click(object sender, RoutedEventArgs e) => Pokaz_Widok(widokDania); // proste wyjscie 
 
-        // ---------- lista zakupów ----------
+        // LISTA ZAKUPOW    
         private void btnKupione_Click(object sender, RoutedEventArgs e)
         {
-            foreach (var pozycja in lstZakupy.SelectedItems.Cast<Pozycja_Zakupow>().ToList())
+            foreach (var pozycja in lstZakupy.SelectedItems.Cast<Pozycja_Zakupow>().ToList())   //pobiera kazdy element z listy zakupów i rzutuje na klase pozycja-zakupow
                 pozycja.Oznacz_Jako_Kupione();
             lstZakupy.Items.Refresh();
         }
@@ -475,7 +481,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
             lstZakupy.Items.Refresh();
         }
 
-        // ---------- kategorie ----------
+        //KATEGORIE
         private void btnDodajKategorie_Click(object sender, RoutedEventArgs e)
         {
             try
