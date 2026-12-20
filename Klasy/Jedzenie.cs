@@ -75,6 +75,10 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
             Id = id;
         }
 
+        public string Status =>
+    Czy_Przeterminowane() ? "Przeterminowane" :
+    Czy_Konczy_Sie() ? "Kończy się" : "OK"; 
+
         public void Zuzyj(double ile)
         {
             if (ile <= 0) throw new ArgumentOutOfRangeException(nameof(ile));

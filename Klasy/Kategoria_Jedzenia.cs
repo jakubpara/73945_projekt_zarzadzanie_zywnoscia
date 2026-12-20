@@ -13,6 +13,8 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
 
         public bool Wlasna { get; }
 
+        public string Opis => Wlasna ? "własna" : $"ostrzeżenie: {Domyslne_Dni_Ostrzezenia} dni";
+
 
         public int? Domyslne_Dni_Ostrzezenia { get; }  //mozna dac nie trzeba nullable bo dodane kategorie maja zawsze wartosc ale wlasne who knows
 

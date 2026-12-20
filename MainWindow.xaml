@@ -5,11 +5,261 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:_73945_projekt_zarzadzanie_zywnoscia"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        <Button Content="Button" HorizontalAlignment="Center" Margin="0,10,0,0" VerticalAlignment="Top" Height="88" Width="352"/>
-        <Button Content="Button" HorizontalAlignment="Left" Height="282" Margin="634,59,0,0" VerticalAlignment="Top" Width="107"/>
-        <Button Content="Button" HorizontalAlignment="Left" Height="282" Margin="50,59,0,0" VerticalAlignment="Top" Width="107"/>
+        Title="Menedżer spiżarni" Height="650" Width="1150" MinHeight="520" MinWidth="950">
 
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style x:Key="Naglowek" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="210"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="250"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- LEWY PANEL: menu + wybór miejsca -->
+        <DockPanel Grid.Column="0" Margin="10">
+            <StackPanel DockPanel.Dock="Top">
+                <Button Content="Zobacz jedzenie" Click="btnWidokJedzenie_Click"/>
+                <Button Content="Dodaj jedzenie" Click="btnWidokDodaj_Click"/>
+                <Button Content="Dania" Click="btnWidokDania_Click"/>
+                <Button Content="Lista zakupów" Click="btnWidokZakupy_Click"/>
+                <Button Content="Kategorie" Click="btnWidokKategorie_Click"/>
+                <TextBlock Text="Miejsce przechowywania" FontWeight="Bold" Margin="0,12,0,6"/>
+            </StackPanel>
+            <ListBox x:Name="lstMiejsca" SelectionChanged="lstMiejsca_SelectionChanged"/>
+        </DockPanel>
+
+        <!-- ŚRODEK: sześć widoków, widoczny tylko jeden -->
+        <Grid Grid.Column="1" Margin="10">
+
+            <!-- 1. JEDZENIE W MIEJSCU -->
+            <DockPanel x:Name="widokJedzenie">
+                <TextBlock x:Name="tbNaglowekMiejsca" DockPanel.Dock="Top"
+                           Style="{StaticResource Naglowek}" Text="Wybierz miejsce po lewej"/>
+
+                <!-- tekst zwracany przez klasy potomne Sposob_Przechowywania -->
+                <TextBlock x:Name="tbInfoMiejsca" DockPanel.Dock="Top" TextWrapping="Wrap"
+                           Foreground="Gray" Margin="0,0,0,8"/>
+
+                <WrapPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                    <TextBlock Text="Zużyj:" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                    <TextBox x:Name="txtZuzycie" Width="70" Margin="0,0,6,6"/>
+                    <Button Content="Zużyj" Click="btnZuzyj_Click" Margin="0,0,16,6"/>
+
+                    <TextBlock Text="Ustaw ilość:" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                    <TextBox x:Name="txtNowaIlosc" Width="70" Margin="0,0,6,6"/>
+                    <Button Content="Ustaw" Click="btnUstawIlosc_Click" Margin="0,0,16,6"/>
+
+                    <Button Content="Usuń zaznaczone" Click="btnUsunJedzenie_Click"/>
+                </WrapPanel>
+
+                <DataGrid x:Name="dgJedzenie" AutoGenerateColumns="False" IsReadOnly="True"
+                          SelectionMode="Single" HeadersVisibility="Column" CanUserAddRows="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nazwa" Binding="{Binding Nazwa_Jedzenia}" Width="*"/>
+                        <DataGridTextColumn Header="Ilość" Binding="{Binding Ilosc}"/>
+                        <DataGridTextColumn Header="Jedn." Binding="{Binding Jednostka}"/>
+                        <DataGridTextColumn Header="Kategoria" Binding="{Binding Kategoria}"/>
+                        <DataGridTextColumn Header="Ważne do" Binding="{Binding Data_Przydatnosci, StringFormat=dd.MM.yyyy}"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}"/>
+                    </DataGrid.Columns>
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Status}" Value="Przeterminowane">
+                                    <Setter Property="Background" Value="#FFF4B8B8"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Kończy się">
+                                    <Setter Property="Background" Value="#FFFFE9A8"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                </DataGrid>
+            </DockPanel>
+
+            <!-- 2. DODAWANIE JEDZENIA -->
+            <ScrollViewer x:Name="widokDodaj" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="440" HorizontalAlignment="Left">
+                    <TextBlock x:Name="tbDodajDo" Style="{StaticResource Naglowek}"/>
+
+                    <TextBlock Text="Nazwa"/>
+                    <TextBox x:Name="txtNazwa" Margin="0,2,0,8"/>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Ilość"/>
+                            <TextBox x:Name="txtIlosc" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Jednostka"/>
+                            <ComboBox x:Name="cmbJednostka" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Data ważności"/>
+                    <DatePicker x:Name="dpData" Margin="0,2,0,8"/>
+
+                    <TextBlock Text="Kategoria"/>
+                    <ComboBox x:Name="cmbKategoria" Margin="0,2,0,4"/>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="txtNowaKategoria" Margin="0,0,6,0" VerticalContentAlignment="Center"/>
+                        <Button Grid.Column="1" Content="Dodaj własną kategorię"
+                                Click="btnNowaKategoria_Click" Margin="0"/>
+                    </Grid>
+
+                    <TextBlock Text="Dni ostrzeżenia (puste = według kategorii)"/>
+                    <TextBox x:Name="txtDni" Margin="0,2,0,12"/>
+
+                    <Button Content="Zapisz jedzenie" Click="btnDodaj_Click"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 3. DANIA -->
+            <Grid x:Name="widokDania" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <DockPanel Grid.Column="0" Margin="0,0,10,0">
+                    <TextBlock DockPanel.Dock="Top" Text="Dania" Style="{StaticResource Naglowek}"/>
+                    <CheckBox x:Name="chkTylkoMoge" DockPanel.Dock="Top" Margin="0,0,0,6"
+                              Content="Tylko takie, które mogę ugotować"
+                              Checked="chkTylkoMoge_Zmiana" Unchecked="chkTylkoMoge_Zmiana"/>
+
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <Button Content="Generuj listę zakupów z zaznaczonych dań"
+                                Click="btnGenerujZakupy_Click"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Nowe danie" Click="btnNoweDanie_Click" Margin="0,0,8,6"/>
+                            <Button Content="Edytuj" Click="btnEdytujDanie_Click" Margin="0,0,8,6"/>
+                            <Button Content="Usuń" Click="btnUsunDanie_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <ListBox x:Name="lstDania" SelectionMode="Extended"
+                             SelectionChanged="lstDania_SelectionChanged"/>
+                </DockPanel>
+
+                <StackPanel Grid.Column="1">
+                    <TextBlock x:Name="tbDanieNaglowek" Style="{StaticResource Naglowek}" Text="Wybierz danie"/>
+                    <TextBlock x:Name="tbDanieOpis" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <TextBlock Text="Składniki" FontWeight="Bold"/>
+                    <ListBox x:Name="lstSkladniki" Height="120" Margin="0,2,0,8"/>
+                    <TextBlock Text="Brakuje jeszcze" FontWeight="Bold"/>
+                    <ListBox x:Name="lstBrakuje" Height="100" Margin="0,2,0,0"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- 4. LISTA ZAKUPÓW -->
+            <DockPanel x:Name="widokZakupy" Visibility="Collapsed">
+                <TextBlock DockPanel.Dock="Top" Text="Lista zakupów" Style="{StaticResource Naglowek}"/>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="Oznacz jako kupione" Click="btnKupione_Click" Margin="0,0,8,6"/>
+                    <Button Content="Usuń kupione" Click="btnWyczyscKupione_Click"/>
+                </StackPanel>
+                <ListBox x:Name="lstZakupy" SelectionMode="Extended"/>
+            </DockPanel>
+
+            <!-- 5. FORMULARZ DANIA (nowe / edycja) -->
+            <Grid x:Name="widokNoweDanie" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                    <TextBlock x:Name="tbDanieFormularzNaglowek" Style="{StaticResource Naglowek}" Text="Nowe danie"/>
+                    <TextBlock Text="Nazwa"/>
+                    <TextBox x:Name="txtDanieNazwa" Margin="0,2,0,8"/>
+                    <TextBlock Text="Czas przygotowania (minuty)"/>
+                    <TextBox x:Name="txtDanieCzas" Margin="0,2,0,8"/>
+                    <TextBlock Text="Opis / sposób przygotowania"/>
+                    <TextBox x:Name="txtDanieOpis" Height="150" AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" Margin="0,2,0,12"/>
+                    <Button Content="Zapisz danie" Click="btnZapiszDanie_Click"/>
+                    <Button Content="Anuluj" Click="btnAnulujDanie_Click"/>
+                </StackPanel>
+
+                <DockPanel Grid.Column="1">
+                    <TextBlock DockPanel.Dock="Top" Text="Składniki" Style="{StaticResource Naglowek}"/>
+                    <TextBlock DockPanel.Dock="Top" Text="Nazwa (z listy albo wpisz własną) / ilość / jednostka"
+                               Foreground="Gray" Margin="0,0,0,2"/>
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="70"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="80"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="cmbSkNazwa" Grid.Column="0" IsEditable="True"/>
+                        <TextBox x:Name="txtSkIlosc" Grid.Column="2"/>
+                        <ComboBox x:Name="cmbSkJednostka" Grid.Column="4"/>
+                    </Grid>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                        <Button Content="Dodaj składnik" Click="btnDodajSkladnik_Click" Margin="0,0,8,6"/>
+                        <Button Content="Usuń zaznaczony" Click="btnUsunSkladnik_Click"/>
+                    </StackPanel>
+                    <ListBox x:Name="lstNoweSkladniki"/>
+                </DockPanel>
+            </Grid>
+
+            <!-- 6. KATEGORIE -->
+            <DockPanel x:Name="widokKategorie" Visibility="Collapsed">
+                <TextBlock DockPanel.Dock="Top" Text="Kategorie" Style="{StaticResource Naglowek}"/>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <TextBlock Text="Nowa własna kategoria"/>
+                    <Grid Margin="0,2,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="txtKategoriaNazwa" Margin="0,0,6,0" VerticalContentAlignment="Center"/>
+                        <Button Grid.Column="1" Content="Dodaj" Click="btnDodajKategorie_Click" Margin="0"/>
+                    </Grid>
+                    <Button Content="Usuń zaznaczoną własną kategorię" Click="btnUsunKategorie_Click"/>
+                    <TextBlock Text="Jedzenie z usuniętej kategorii trafi do kategorii 'Inne'."
+                               FontStyle="Italic" Foreground="Gray"/>
+                </StackPanel>
+                <ListBox x:Name="lstKategorie">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Nazwa}"/>
+                                <TextBlock Text="{Binding Opis}" Foreground="Gray" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Grid>
+
+        <!-- PRAWY PANEL: lista z boku -->
+        <DockPanel Grid.Column="2" Margin="10">
+            <TextBlock DockPanel.Dock="Top" Text="Uwaga: kończy się lub po terminie"
+                       Style="{StaticResource Naglowek}" FontSize="14" TextWrapping="Wrap"/>
+            <ListBox x:Name="lstAlerty"/>
+        </DockPanel>
     </Grid>
 </Window>

@@ -5,7 +5,7 @@ using System.Text;
 
 namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
 {
-    internal class Dania_Repoztorium
+    internal class Dania_Repozytorium
     {
         public int Dodaj(Danie danie)
         {

@@ -64,7 +64,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
 
         //metoda sprawdzająca ile mamy danego skladnika 
         // jak bedzie ta sama nazwa jedzenia ale inna jednostka to nam tego nie zsumuje ale tak to no problem
-        private static double Ile_Mamy(Skladnik_Dania skladnik, IEnumerable<Jedzenie> dostepne) // piszemy jaki skladnik chcemy sprawdzić podajem lister jedzenia z bazy
+        internal static double Ile_Mamy(Skladnik_Dania skladnik, IEnumerable<Jedzenie> dostepne) // piszemy jaki skladnik chcemy sprawdzić podajem lister jedzenia z bazy
         {
             //dostepne.Where(jedzenie => !jedzenie.Czy_Przeterminowane()
             //&& string.Equals(jedzenie.Nazwa_Jedzenia, skladnik.Nazwa_Skladnika)

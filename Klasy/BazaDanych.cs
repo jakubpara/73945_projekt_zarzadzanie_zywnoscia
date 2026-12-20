@@ -54,12 +54,22 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
         {
             using var polaczenie = Otworz_Polaczenie();
             using var tranzakcja = polaczenie.BeginTransaction();
+
+
             
             Stworz_Tabele(polaczenie, tranzakcja);
+
+
+            bool nowa_baza = Tabela_Pusta(polaczenie, tranzakcja, "Kategorie");   // sprawdzamy PRZED wstawieniem kategorii
+
             Wstaw_Domyslne_Kategorie(polaczenie, tranzakcja);
             Wstaw_Miejsca(polaczenie, tranzakcja);
-            Wstaw_Przykladowe_Jedzenie(polaczenie, tranzakcja);
-            Wstaw_Przykladowe_Dania(polaczenie, tranzakcja);
+
+            if (nowa_baza)
+            {
+                Wstaw_Przykladowe_Jedzenie(polaczenie, tranzakcja);
+                Wstaw_Przykladowe_Dania(polaczenie, tranzakcja);
+            }
 
             tranzakcja.Commit();
         }
@@ -78,9 +88,10 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
 
             komenda.CommandText = @"
                     CREATE TABLE IF NOT EXISTS Kategorie (
-                    Id     INTEGER PRIMARY KEY AUTOINCREMENT,
-                    Nazwa  TEXT NOT NULL UNIQUE COLLATE NOCASE,
-                    Wlasna INTEGER NOT NULL DEFAULT 0
+                     Id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Nazwa           TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    Dni_Ostrzezenia INTEGER,
+                    Wlasna          INTEGER NOT NULL DEFAULT 0
                 );";
             komenda.ExecuteNonQuery();
 
@@ -199,6 +210,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
 
             foreach (var (nazwa, kategoria, miejsce, ilosc, jednostka, dni) in jedzenie)
             {
+                komenda.Parameters.Clear();
                 komenda.CommandText = @"
                 INSERT INTO Jedzenie (Nazwa, Kategoria_Id, Miejsce_Id, Ilosc, Jednostka, Data_Waznosci)
                 VALUES ($n,
@@ -245,6 +257,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
 
             foreach (var (skladnik, ilosc, jednostka) in skladniki)
             {
+                komenda.Parameters.Clear();
                 komenda.CommandText = @"
             INSERT INTO Skladniki_Dania (Danie_Id, Nazwa_Skladnika, Ilosc, Jednostka)
             VALUES ((SELECT Id FROM Dania WHERE Nazwa = $d), $s, $i, $j)";
