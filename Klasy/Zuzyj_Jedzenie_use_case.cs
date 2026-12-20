@@ -16,7 +16,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia.Klasy
         public void Wykonaj(Jedzenie jedzenie, double ile, Sposob_Przechowywania miejsce)
         {
             double stara_ilosc = jedzenie.Ilosc;
-            jedzenie.Zuzyj(ile);   // walidacja siedzi w klasie
+            jedzenie.Zuzyj(ile);   // walidacja w klasie
 
             try
             {

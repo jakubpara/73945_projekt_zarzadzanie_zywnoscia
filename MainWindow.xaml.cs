@@ -157,7 +157,7 @@ namespace _73945_projekt_zarzadzanie_zywnoscia
             }
         }
 
-        private void btnDodaj_Click(object sender, RoutedEventArgs e)
+        private void  btnDodaj_Click(object sender, RoutedEventArgs e)
         {
             try
             {
